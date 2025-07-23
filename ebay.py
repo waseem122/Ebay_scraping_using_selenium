@@ -1,32 +1,70 @@
 import selenium, requests, re, time
-from selenium.webdriver import Chrome
-from selenium.webdriver.chrome.service import Service
-from selenium.webdriver.chrome.options import Options
+import logging
+from selenium import webdriver
+from selenium.webdriver.firefox.service import Service
+from selenium.webdriver.firefox.options import Options
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+# from webdriver_manager.chrome import ChromeDriverManager
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 
-
+# log_path='NUL'
 def open_chrome():
-    service = Service(executable_path='./chromedriver.exe')
+    service = Service(executable_path='./geckodriver.exe')
     options = Options()
-    options.add_experimental_option('detach', True)
-    return service, options
+    options.binary_location = 'C:\\Program Files\\Mozilla Firefox\\firefox.exe'
+    # options.add_experimental_option('detach', True)
+    # options.add_argument('--disable-gpu-compositing')
+    # options.add_argument('--enable-software-compositing')
+    # options.add_argument('--disable-gpu')
+    # options.add_argument('--disable-software-rasterizer')
+    # options.add_argument('--disable-dev-shm-usage')
+    # options.add_argument('--no-sandbox')
+    # options.add_argument('--disable-background-timer-throttling')
+    # options.add_argument('--disable-backgrounding-occluded-windows')
+    # options.add_argument('--disable-renderer-backgrounding')
+    # options.add_argument('--remote-debugging-port=9222')
+    # options.add_argument('--ignore-certificate-errors')
+    # options.add_argument('--ignore-ssl-errors')
+    # options.add_argument('--disable-web-security')  # Use with caution
+    # options.add_argument('--allow-running-insecure-content')
+    return options, service
     
-def scrap_data(service, options):
-    driver = Chrome(service=service, options=options)
+def scrap_data(option, service):
+    driver = webdriver.Firefox(options=option, service=service)
+    wait = WebDriverWait(driver, 10)
     driver.get('https://www.ebay.com/')
     driver.maximize_window()
     search_elemt = driver.find_element(By.ID, 'gh-ac')
     search_elemt.send_keys('smart phones', Keys.ENTER)
-    page_body = driver.find_element(By.CSS_SELECTOR, 'body')
-    print(page_body)
+    time.sleep(5)
+    body = wait.until(EC.presence_of_element_located((By.TAG_NAME, 'body')))
     for i in range(1,37):
-        page_body.send_keys(Keys.PAGE_DOWN)
-    page_body.send_keys(Keys.PAGE_UP)
-    print(driver.title)
-    print(driver.current_url)
-    time.sleep(10)
+        body.send_keys(Keys.PAGE_DOWN)
+    body.send_keys(Keys.PAGE_UP)
+    for y in range(1, 10):
+        # paginton_body = driver.find_element(By.CSS_SELECTOR, 'body')
+        # page2_elemt = driver.find_element(By.CSS_SELECTOR, f'#srp-river-results > ul > li.srp-river-answer.srp-river-answer--BASIC_PAGINATION_V2 > div.s-pagination > div.s-pagination__container > nav > ol > li:nth-child({y}) > a')
+        page2_elemt = wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, f'#srp-river-results > ul > li.srp-river-answer.srp-river-answer--BASIC_PAGINATION_V2 > div.s-pagination > div.s-pagination__container > nav > ol > li:nth-child({y}) > a')))
+        page2_elemt.send_keys(Keys.ENTER)
+        time.sleep(5)
+        # driver.implicitly_wait(5)
+        # paginton_body = driver.find_element(By.CSS_SELECTOR, 'body')
+        paginton_body = wait.until(EC.presence_of_element_located((By.TAG_NAME, 'body')))
+        for b in range(1,37):
+            paginton_body.send_keys(Keys.PAGE_DOWN) 
+            # time.sleep(1)
+        paginton_body.send_keys(Keys.PAGE_UP)
+        driver.implicitly_wait(2)   
+        time.sleep(2)
+        print(driver.title)
+        print(driver.current_url)
+        # time.sleep(10)
     driver.close()
 
-service,options = open_chrome()
-scrap_data(service,options)
+option, service = open_chrome()
+scrap_data(option, service)
+
+#srp-river-results > ul > li.srp-river-answer.srp-river-answer--BASIC_PAGINATION_V2 > div.s-pagination > div.s-pagination__container > nav > ol > li:nth-child(2) > a
+#srp-river-results > ul > li.srp-river-answer.srp-river-answer--BASIC_PAGINATION_V2 > div.s-pagination > div.s-pagination__container > nav > ol > li:nth-child(3) > a
