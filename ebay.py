@@ -34,34 +34,42 @@ def open_chrome():
 def scrap_data(option, service):
     driver = webdriver.Firefox(options=option, service=service)
     wait = WebDriverWait(driver, 10)
-    driver.get('https://www.ebay.com/')
-    driver.maximize_window()
-    search_elemt = driver.find_element(By.ID, 'gh-ac')
-    search_elemt.send_keys('smart phones', Keys.ENTER)
-    time.sleep(5)
-    body = wait.until(EC.presence_of_element_located((By.TAG_NAME, 'body')))
-    for i in range(1,37):
-        body.send_keys(Keys.PAGE_DOWN)
-    body.send_keys(Keys.PAGE_UP)
-    for y in range(1, 10):
-        # paginton_body = driver.find_element(By.CSS_SELECTOR, 'body')
-        # page2_elemt = driver.find_element(By.CSS_SELECTOR, f'#srp-river-results > ul > li.srp-river-answer.srp-river-answer--BASIC_PAGINATION_V2 > div.s-pagination > div.s-pagination__container > nav > ol > li:nth-child({y}) > a')
-        page2_elemt = wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, f'#srp-river-results > ul > li.srp-river-answer.srp-river-answer--BASIC_PAGINATION_V2 > div.s-pagination > div.s-pagination__container > nav > ol > li:nth-child({y}) > a')))
-        page2_elemt.send_keys(Keys.ENTER)
+    list_of_page_title = []
+    list_of_crunt_url = []
+    try:
+            
+        driver.get('https://www.ebay.com/')
+        driver.maximize_window()
+        search_elemt = driver.find_element(By.ID, 'gh-ac')
+        search_elemt.send_keys('smart phones', Keys.ENTER)
         time.sleep(5)
-        # driver.implicitly_wait(5)
-        # paginton_body = driver.find_element(By.CSS_SELECTOR, 'body')
-        paginton_body = wait.until(EC.presence_of_element_located((By.TAG_NAME, 'body')))
-        for b in range(1,37):
-            paginton_body.send_keys(Keys.PAGE_DOWN) 
-            # time.sleep(1)
-        paginton_body.send_keys(Keys.PAGE_UP)
-        driver.implicitly_wait(2)   
-        time.sleep(2)
-        print(driver.title)
-        print(driver.current_url)
+        for y in range(1, 8):
+            try:
+
+                # paginton_body = driver.find_element(By.CSS_SELECTOR, 'body')
+                # page2_elemt = driver.find_element(By.CSS_SELECTOR, f'#srp-river-results > ul > li.srp-river-answer.srp-river-answer--BASIC_PAGINATION_V2 > div.s-pagination > div.s-pagination__container > nav > ol > li:nth-child({y}) > a')
+                page2_elemt = wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, f'#srp-river-results > ul > li.srp-river-answer.srp-river-answer--BASIC_PAGINATION_V2 > div.s-pagination > div.s-pagination__container > nav > ol > li:nth-child({y}) > a')))
+                page2_elemt.send_keys(Keys.ENTER)
+                time.sleep(5)
+                # driver.implicitly_wait(5)
+                # paginton_body = driver.find_element(By.CSS_SELECTOR, 'body')
+                paginton_body = wait.until(EC.presence_of_element_located((By.TAG_NAME, 'body')))
+                for b in range(1,37):
+                    paginton_body.send_keys(Keys.PAGE_DOWN) 
+                    # time.sleep(1)
+                paginton_body.send_keys(Keys.PAGE_UP)
+                driver.implicitly_wait(2)   
+                time.sleep(2)
+                list_of_page_title.append(driver.title)
+                list_of_crunt_url.append(driver.current_url)
+
+            except Exception as e:
+                print(f'could not navigate to page {y} because of {e}')
         # time.sleep(10)
-    driver.close()
+        print(list_of_page_title)
+        print(list_of_crunt_url)
+    finally:
+        driver.quit()
 
 option, service = open_chrome()
 scrap_data(option, service)
