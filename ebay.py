@@ -36,6 +36,10 @@ def scrap_data(option, service):
     wait = WebDriverWait(driver, 10)
     list_of_page_title = []
     list_of_crunt_url = []
+    list_of_prod_links = []
+    list_of_prod_title = []
+    list_of_prod_descip = []
+    list_of_prod_price = []
     try:
             
         driver.get('https://www.ebay.com/')
@@ -43,7 +47,7 @@ def scrap_data(option, service):
         search_elemt = driver.find_element(By.ID, 'gh-ac')
         search_elemt.send_keys('smart phones', Keys.ENTER)
         time.sleep(5)
-        for y in range(1, 8):
+        for y in range(1, 2):
             try:
 
                 # paginton_body = driver.find_element(By.CSS_SELECTOR, 'body')
@@ -59,15 +63,39 @@ def scrap_data(option, service):
                     # time.sleep(1)
                 paginton_body.send_keys(Keys.PAGE_UP)
                 driver.implicitly_wait(2)   
-                time.sleep(2)
-                list_of_page_title.append(driver.title)
-                list_of_crunt_url.append(driver.current_url)
+                time.sleep(5)
+                # s-card__price
+                try:
+                    product_links = wait.until(EC.presence_of_all_elements_located((By.CLASS_NAME, 'su-link')))
+                    product_container = wait.until(EC.presence_of_all_elements_located((By.CLASS_NAME, 'su-card-container__content')))
+                    print(product_container)
+                    for i in range(len(product_container)):
+                        product_price = product_container[i].find_elements(By.CLASS_NAME, 's-card__price')
+                        print(product_price[0].text)
+                        list_of_prod_price.append(product_price[0].text)
+                    print(len(product_links))
+                    print(product_price)
+                    list_of_prod_links.append(product_links[0].get_attribute('href'))
+                    print(product_links[0].text)
+                    print(product_price[0].text)
+                    list_of_prod_title.append(product_links[0].text)
+                    list_of_prod_price.append(product_price[0].text)
+                    list_of_page_title.append(driver.title)
+                    list_of_crunt_url.append(driver.current_url)
+                    
+                except:
+                    print('something is wrong')
+                
+                
 
             except Exception as e:
                 print(f'could not navigate to page {y} because of {e}')
         # time.sleep(10)
         print(list_of_page_title)
         print(list_of_crunt_url)
+        print(list_of_prod_links)
+        print(list_of_prod_title)
+        print(list_of_prod_price)
     finally:
         driver.quit()
 
