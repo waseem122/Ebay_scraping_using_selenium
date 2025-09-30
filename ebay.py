@@ -48,7 +48,7 @@ def scrap_data(option, service):
         search_elemt = driver.find_element(By.ID, 'gh-ac')
         search_elemt.send_keys('smart phones', Keys.ENTER)
         time.sleep(5)
-        for y in range(1, 2):
+        for y in range(1, 3):
             try:
 
                 # paginton_body = driver.find_element(By.CSS_SELECTOR, 'body')
@@ -131,6 +131,7 @@ def scrap_data(option, service):
 
 def save_data(data):
     df = pd.DataFrame(data)
+    df.to_csv('ebay.csv')
     print(df.head())
 
 option, service = open_chrome()
